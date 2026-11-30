@@ -238,6 +238,11 @@
             <!-- Panel de Encriptar -->
             <div class="cryptex-pane active" id="encrypt-pane">
                 <div class="cryptex-group">
+                    <label for="encrypt-title">Título / Referencia <span style="color: #ff5e5e;">*</span></label>
+                    <input type="text" id="encrypt-title" placeholder="Ej: Frase de MetaMask, Claves del servidor..." required maxlength="100">
+                </div>
+
+                <div class="cryptex-group">
                     <label for="encrypt-input">Texto o Semilla</label>
                     <textarea id="encrypt-input" rows="4" placeholder="Escribe aquí tu texto, semilla o carta secreta..."></textarea>
                     <div id="encrypt-word-count" style="font-size: 0.8rem; color: var(--text-muted); text-align: right; margin-top: 4px;">Palabras: 0</div>
@@ -507,16 +512,24 @@
             }
 
             // Encrypt Action
+            const encryptTitle = document.getElementById('encrypt-title');
             const encryptBtn = document.getElementById('encrypt-btn');
             const encryptResult = document.getElementById('encrypt-result');
             const encryptOutput = document.getElementById('encrypt-output');
             const encryptPassword = document.getElementById('encrypt-password');
+            let lastEncryptedTitle = '';
 
-            if (encryptBtn && encryptResult && encryptOutput && encryptPassword) {
+            if (encryptTitle && encryptBtn && encryptResult && encryptOutput && encryptPassword) {
                 encryptBtn.addEventListener('click', async () => {
+                    const title = encryptTitle.value.trim();
                     const text = encryptInput.value.trim();
                     const password = encryptPassword.value;
 
+                    if (!title) {
+                        alert('Por favor, ingresa un título o referencia para identificar este encriptado.');
+                        encryptTitle.focus();
+                        return;
+                    }
                     if (!text) {
                         alert('Por favor, ingresa el texto a encriptar.');
                         return;
@@ -531,6 +544,7 @@
 
                     try {
                         const encrypted = await encryptText(text, password);
+                        lastEncryptedTitle = title;
                         encryptOutput.textContent = encrypted;
                         encryptResult.classList.add('active');
                         setTimeout(() => {
@@ -623,13 +637,26 @@
             setupCopyBtn('copy-decrypt-btn', 'decrypt-output');
 
             // Download PDF / Text Safe Backups
+            function sanitizeFileName(str) {
+                return str
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-zA-Z0-9\s-_]/g, '')
+                    .trim()
+                    .replace(/\s+/g, '-')
+                    .toLowerCase()
+                    .slice(0, 60);
+            }
+
             const downloadPdfBtn = document.getElementById('download-pdf-btn');
             if (downloadPdfBtn) {
                 downloadPdfBtn.addEventListener('click', () => {
                     const encryptedText = encryptOutput.textContent;
                     if (!encryptedText) return;
 
-                    const fileName = `cryptex-mensaje-${new Date().toISOString().slice(0,10)}.pdf`;
+                    const title = (encryptTitle && encryptTitle.value.trim()) || lastEncryptedTitle || 'Sin titulo';
+                    const safeBaseName = sanitizeFileName(title) || `cryptex-mensaje-${new Date().toISOString().slice(0,10)}`;
+                    const fileName = `${safeBaseName}.pdf`;
 
                     if (window.jspdf) {
                         try {
@@ -651,37 +678,45 @@
                             // Divider line
                             doc.setDrawColor(226, 232, 240);
                             doc.line(14, 38, 196, 38);
+
+                            // Title / Reference
+                            doc.setFont("helvetica", "bold");
+                            doc.setFontSize(12);
+                            doc.setTextColor(15, 23, 42);
+                            const titleLines = doc.splitTextToSize(`Encriptado: ${title}`, 180);
+                            doc.text(titleLines, 14, 46);
+                            const nextY = 46 + (titleLines.length * 6) + 3;
                             
                             // Warning box
                             doc.setFont("helvetica", "bold");
                             doc.setFontSize(9);
                             doc.setTextColor(239, 68, 68); // Red Alert
-                            doc.text("IMPORTANTE: Guarda este archivo de forma segura. Si modificas este texto, no podras descifrarlo.", 14, 45);
+                            doc.text("IMPORTANTE: Guarda este archivo de forma segura. Si modificas este texto, no podras descifrarlo.", 14, nextY);
                             
                             // Encrypted content
                             doc.setFont("courier", "normal");
                             doc.setFontSize(9);
                             doc.setTextColor(15, 23, 42); // Clean dark font
                             const splitText = doc.splitTextToSize(encryptedText, 180);
-                            doc.text(splitText, 14, 55);
+                            doc.text(splitText, 14, nextY + 10);
                             
                             doc.save(fileName);
                         } catch (err) {
                             console.error("Error al generar PDF: ", err);
-                            fallbackTextDownload(encryptedText);
+                            fallbackTextDownload(encryptedText, safeBaseName);
                         }
                     } else {
-                        fallbackTextDownload(encryptedText);
+                        fallbackTextDownload(encryptedText, safeBaseName);
                     }
                 });
             }
 
-            function fallbackTextDownload(text) {
+            function fallbackTextDownload(text, safeBaseName) {
                 const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `cryptex-mensaje-${new Date().toISOString().slice(0,10)}.txt`;
+                a.download = `${safeBaseName || `cryptex-mensaje-${new Date().toISOString().slice(0,10)}`}.txt`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -693,6 +728,8 @@
             const encryptClearBtn = document.getElementById('encrypt-clear-btn');
             if (encryptClearBtn) {
                 encryptClearBtn.addEventListener('click', () => {
+                    if (encryptTitle) encryptTitle.value = '';
+                    lastEncryptedTitle = '';
                     encryptInput.value = '';
                     encryptPassword.value = '';
                     encryptOutput.textContent = '';

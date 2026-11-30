@@ -858,6 +858,7 @@ footer {
 }
 
 .cryptex-group textarea,
+.cryptex-group input[type="text"],
 .cryptex-input-wrapper input {
     width: 100%;
     background: rgba(10, 12, 16, 0.6);
@@ -872,6 +873,7 @@ footer {
 }
 
 .cryptex-group textarea:focus,
+.cryptex-group input[type="text"]:focus,
 .cryptex-input-wrapper input:focus {
     border-color: var(--accent-blue);
     box-shadow: 0 0 10px rgba(0, 212, 255, 0.15);
