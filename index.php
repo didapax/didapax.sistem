@@ -219,7 +219,7 @@
         <div class="cryptex-content glass-card">
             <button class="cryptex-close" id="close-cryptex-btn" aria-label="Cerrar modal">&times;</button>
             
-            <h3 style="font-size: 1.8rem; display: flex; align-items: center; gap: 12px; margin-bottom: 0.5rem;">
+            <h3 class="cryptex-title">
                 <i class="fa-solid fa-key" style="color: var(--accent-blue);"></i> Cryptex: <span>Cifrado Seguro</span>
             </h3>
             
@@ -243,7 +243,12 @@
                 </div>
 
                 <div class="cryptex-group">
-                    <label for="encrypt-input">Texto o Semilla</label>
+                    <div class="cryptex-label-row">
+                        <label for="encrypt-input">Texto o Semilla</label>
+                        <button type="button" class="cryptex-paste-btn" data-target="encrypt-input" title="Pegar desde el portapapeles">
+                            <i class="fa-solid fa-paste"></i> Pegar
+                        </button>
+                    </div>
                     <textarea id="encrypt-input" rows="4" placeholder="Escribe aquí tu texto, semilla o carta secreta..."></textarea>
                     <div id="encrypt-word-count" style="font-size: 0.8rem; color: var(--text-muted); text-align: right; margin-top: 4px;">Palabras: 0</div>
                 </div>
@@ -261,11 +266,11 @@
                     </span>
                 </div>
 
-                <div style="display: flex; gap: 10px;">
-                    <button class="cryptex-action-btn" id="encrypt-btn" style="flex-grow: 2;">
+                <div class="cryptex-actions-row">
+                    <button class="cryptex-action-btn cryptex-primary-action" id="encrypt-btn">
                         <i class="fa-solid fa-lock"></i> Encriptar Texto
                     </button>
-                    <button class="cryptex-action-btn" id="encrypt-clear-btn" style="flex-grow: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); color: var(--text-main);" title="Limpiar todos los campos de esta pestaña">
+                    <button class="cryptex-action-btn cryptex-secondary-action" id="encrypt-clear-btn" title="Limpiar todos los campos de esta pestaña">
                         <i class="fa-solid fa-trash-can"></i> Limpiar
                     </button>
                 </div>
@@ -278,7 +283,7 @@
                             <i class="fa-solid fa-copy"></i>
                         </button>
                     </div>
-                    <button class="cryptex-action-btn" id="download-pdf-btn" style="margin-top: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); color: var(--text-main);">
+                    <button class="cryptex-action-btn cryptex-secondary-action" id="download-pdf-btn" style="margin-top: 10px;">
                         <i class="fa-solid fa-file-pdf" style="color: #ff5e5e;"></i> Descargar PDF Seguro
                     </button>
                 </div>
@@ -287,7 +292,12 @@
             <!-- Panel de Desencriptar -->
             <div class="cryptex-pane" id="decrypt-pane">
                 <div class="cryptex-group">
-                    <label for="decrypt-input">Mensaje Encriptado</label>
+                    <div class="cryptex-label-row">
+                        <label for="decrypt-input">Mensaje Encriptado</label>
+                        <button type="button" class="cryptex-paste-btn" data-target="decrypt-input" title="Pegar desde el portapapeles">
+                            <i class="fa-solid fa-paste"></i> Pegar
+                        </button>
+                    </div>
                     <textarea id="decrypt-input" rows="4" placeholder="Pega aquí el código encriptado generado por Cryptex..."></textarea>
                 </div>
 
@@ -301,11 +311,11 @@
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 10px;">
-                    <button class="cryptex-action-btn" id="decrypt-btn" style="flex-grow: 2;">
+                <div class="cryptex-actions-row">
+                    <button class="cryptex-action-btn cryptex-primary-action" id="decrypt-btn">
                         <i class="fa-solid fa-lock-open"></i> Desencriptar Texto
                     </button>
-                    <button class="cryptex-action-btn" id="decrypt-clear-btn" style="flex-grow: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); color: var(--text-main);" title="Limpiar todos los campos de esta pestaña">
+                    <button class="cryptex-action-btn cryptex-secondary-action" id="decrypt-clear-btn" title="Limpiar todos los campos de esta pestaña">
                         <i class="fa-solid fa-trash-can"></i> Limpiar
                     </button>
                 </div>
@@ -635,6 +645,47 @@
 
             setupCopyBtn('copy-encrypt-btn', 'encrypt-output');
             setupCopyBtn('copy-decrypt-btn', 'decrypt-output');
+
+            // Paste from Clipboard Buttons
+            const pasteBtns = document.querySelectorAll('.cryptex-paste-btn');
+            pasteBtns.forEach(btn => {
+                const originalHtml = btn.innerHTML;
+                btn.addEventListener('click', async () => {
+                    const targetId = btn.getAttribute('data-target');
+                    const target = document.getElementById(targetId);
+                    if (!target) return;
+
+                    if (!navigator.clipboard || !navigator.clipboard.readText) {
+                        target.focus();
+                        alert('Tu navegador no permite pegar automáticamente en este contexto. Mantén presionado el campo o usa Ctrl+V.');
+                        return;
+                    }
+
+                    try {
+                        const clipText = await navigator.clipboard.readText();
+                        if (!clipText) {
+                            btn.innerHTML = '<i class="fa-solid fa-circle-info"></i> Vacío';
+                            setTimeout(() => { btn.innerHTML = originalHtml; }, 1500);
+                            return;
+                        }
+
+                        target.value = clipText;
+                        target.dispatchEvent(new Event('input', { bubbles: true }));
+                        target.focus();
+
+                        btn.innerHTML = '<i class="fa-solid fa-check"></i> Pegado';
+                        btn.classList.add('pasted');
+                        setTimeout(() => {
+                            btn.innerHTML = originalHtml;
+                            btn.classList.remove('pasted');
+                        }, 1800);
+                    } catch (err) {
+                        console.error('Error al pegar: ', err);
+                        target.focus();
+                        alert('No se pudo leer el portapapeles (permiso denegado). Puedes pegar manualmente en el campo.');
+                    }
+                });
+            });
 
             // Download PDF / Text Safe Backups
             function sanitizeFileName(str) {

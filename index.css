@@ -703,7 +703,8 @@ footer {
     top: 0;
     left: 0;
     width: 100%;
-    height: 100%;
+    height: 100vh;
+    height: 100dvh;
     background: rgba(10, 12, 16, 0.85);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -715,6 +716,7 @@ footer {
     visibility: hidden;
     transition: opacity 0.4s ease, visibility 0.4s ease;
     padding: 20px;
+    overscroll-behavior: contain;
 }
 
 .cryptex-modal.active {
@@ -726,10 +728,13 @@ footer {
     width: 100%;
     max-width: 650px;
     max-height: 90vh;
+    max-height: 90dvh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     position: relative;
     border: 1px solid var(--glass-border);
-    background: rgba(18, 22, 31, 0.85) !important;
+    background: rgba(18, 22, 31, 0.9) !important;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 212, 255, 0.1);
     transform: scale(0.9);
     transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -742,6 +747,12 @@ footer {
     transform: scale(1);
 }
 
+.cryptex-modal.active .cryptex-content.glass-card:hover {
+    transform: scale(1);
+    border-color: var(--glass-border);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 212, 255, 0.1);
+}
+
 .cryptex-content::-webkit-scrollbar {
     width: 6px;
 }
@@ -752,12 +763,18 @@ footer {
 
 .cryptex-close {
     position: absolute;
-    top: 20px;
-    right: 20px;
-    background: none;
-    border: none;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid transparent;
+    border-radius: 50%;
     color: var(--text-muted);
-    font-size: 1.8rem;
+    font-size: 1.6rem;
     cursor: pointer;
     transition: var(--transition-smooth);
     line-height: 1;
@@ -765,7 +782,19 @@ footer {
 
 .cryptex-close:hover {
     color: #fff;
+    background: rgba(255, 255, 255, 0.1);
     transform: rotate(90deg);
+}
+
+.cryptex-title {
+    font-size: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0;
+    padding-right: 42px;
+    flex-wrap: wrap;
+    line-height: 1.25;
 }
 
 .cryptex-content h3 span {
@@ -855,6 +884,46 @@ footer {
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--text-muted);
+}
+
+.cryptex-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.cryptex-paste-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    background: rgba(0, 212, 255, 0.08);
+    border: 1px solid rgba(0, 212, 255, 0.28);
+    border-radius: 8px;
+    color: var(--accent-blue);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    white-space: nowrap;
+}
+
+.cryptex-paste-btn:hover {
+    background: rgba(0, 212, 255, 0.18);
+    border-color: var(--accent-blue);
+    color: #fff;
+}
+
+.cryptex-paste-btn:active {
+    transform: scale(0.97);
+}
+
+.cryptex-paste-btn.pasted {
+    background: rgba(0, 255, 102, 0.14);
+    border-color: rgba(0, 255, 102, 0.45);
+    color: #00ff66;
 }
 
 .cryptex-group textarea,
@@ -985,13 +1054,153 @@ footer {
     color: #000;
 }
 
+.cryptex-actions-row {
+    display: flex;
+    gap: 10px;
+}
+
+.cryptex-primary-action {
+    flex: 2;
+}
+
+.cryptex-secondary-action {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+}
+
+.cryptex-secondary-action:hover {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+}
+
 .cryptex-warning-text {
     font-size: 0.75rem;
     color: #ff5e5e;
     margin-top: 5px;
     display: flex;
-    align-items: center;
-    gap: 5px;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.35;
+}
+
+.cryptex-warning-text i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Cryptex Responsive (Mobile) */
+@media (max-width: 640px) {
+    .cryptex-modal {
+        padding: 10px;
+        align-items: center;
+    }
+
+    .cryptex-content {
+        padding: 1.25rem 1rem !important;
+        border-radius: 16px;
+        gap: 1rem;
+        max-height: calc(100dvh - 20px);
+    }
+
+    .cryptex-close {
+        top: 12px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+        font-size: 1.5rem;
+    }
+
+    .cryptex-title {
+        font-size: 1.25rem;
+        gap: 8px;
+        padding-right: 38px;
+    }
+
+    .cryptex-banner {
+        padding: 10px 12px;
+        font-size: 0.8rem;
+        gap: 10px;
+        border-radius: 10px;
+    }
+
+    .cryptex-banner i {
+        font-size: 1rem;
+    }
+
+    .cryptex-tabs {
+        gap: 4px;
+    }
+
+    .cryptex-tab-btn {
+        flex: 1;
+        text-align: center;
+        padding: 10px 8px;
+        font-size: 0.95rem;
+    }
+
+    .cryptex-pane {
+        gap: 0.95rem;
+    }
+
+    .cryptex-group {
+        gap: 6px;
+    }
+
+    .cryptex-group textarea,
+    .cryptex-group input[type="text"],
+    .cryptex-input-wrapper input {
+        font-size: 16px; /* Evita el zoom automático en iOS Safari */
+        padding: 11px 12px;
+    }
+
+    .cryptex-input-wrapper input {
+        padding-right: 46px;
+    }
+
+    .cryptex-group textarea {
+        min-height: 92px;
+    }
+
+    .cryptex-toggle-pass {
+        right: 6px;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cryptex-action-btn {
+        padding: 12px 14px;
+        font-size: 0.95rem;
+        min-height: 44px;
+    }
+
+    .cryptex-output-box pre {
+        font-size: 0.8rem;
+        padding: 10px;
+        max-height: 110px;
+    }
+
+    .cryptex-copy-btn {
+        min-width: 46px;
+        padding: 0 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cryptex-actions-row {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .cryptex-primary-action,
+    .cryptex-secondary-action {
+        flex: none;
+        width: 100%;
+    }
 }
 
 /* ==========================================================================
